@@ -1,0 +1,944 @@
+{
+  "use": "Review demonstration only. No model training or validation with unverified proposals. No microscopy files included.",
+  "freshwater": {
+    "source": "FMPD, Rivas-Villar et al., 2024. https://doi.org/10.5281/zenodo.11126643",
+    "terms": "Non-commercial academic/research only. Cite both studies listed at the source before reuse.",
+    "image_id": 22,
+    "file_name": "SNAP-052532-0013.tif",
+    "split": "train",
+    "width": 2080,
+    "height": 1540,
+    "origin": "top-left; pixel coordinates",
+    "source_note": "Original FMPD geometry, categories and IDs retained. Non-target includes objects other than debris. Quads are not segmentation masks.",
+    "review_note": "visual_hint: tentative visual morphology by AI; not taxonomic labels. Unresolved includes blurred, truncated or ambiguous targets. Do not train or evaluate on these hints before review. cells=null means not counted.",
+    "hints": {
+      "chain_like": 4,
+      "non_target": 9,
+      "single_like": 4,
+      "cluster_like": 8,
+      "unresolved": 10
+    },
+    "objects": [
+      {
+        "source_annotation_id": 152,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          850,
+          0,
+          677,
+          1528
+        ],
+        "source_quad_xy": [
+          850,
+          1458,
+          1072,
+          1528,
+          1526,
+          70,
+          1304,
+          0
+        ],
+        "visual_hint": "chain_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": true
+      },
+      {
+        "source_annotation_id": 153,
+        "source_category_id": 2,
+        "bbox_xywh": [
+          1494,
+          149,
+          106,
+          65
+        ],
+        "source_quad_xy": [
+          1494,
+          213,
+          1599,
+          213,
+          1599,
+          149,
+          1494,
+          149
+        ],
+        "visual_hint": "non_target",
+        "status": "original_non_target",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 154,
+        "source_category_id": 2,
+        "bbox_xywh": [
+          2047,
+          692,
+          33,
+          53
+        ],
+        "source_quad_xy": [
+          2047,
+          744,
+          2079,
+          744,
+          2079,
+          692,
+          2047,
+          692
+        ],
+        "visual_hint": "non_target",
+        "status": "original_non_target",
+        "cells": null,
+        "edge": true
+      },
+      {
+        "source_annotation_id": 155,
+        "source_category_id": 2,
+        "bbox_xywh": [
+          1957,
+          906,
+          19,
+          22
+        ],
+        "source_quad_xy": [
+          1957,
+          927,
+          1975,
+          927,
+          1975,
+          906,
+          1957,
+          906
+        ],
+        "visual_hint": "non_target",
+        "status": "original_non_target",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 156,
+        "source_category_id": 2,
+        "bbox_xywh": [
+          1898,
+          1364,
+          17,
+          29
+        ],
+        "source_quad_xy": [
+          1898,
+          1392,
+          1914,
+          1392,
+          1914,
+          1364,
+          1898,
+          1364
+        ],
+        "visual_hint": "non_target",
+        "status": "original_non_target",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 157,
+        "source_category_id": 2,
+        "bbox_xywh": [
+          1748,
+          1485,
+          29,
+          37
+        ],
+        "source_quad_xy": [
+          1748,
+          1521,
+          1776,
+          1521,
+          1776,
+          1485,
+          1748,
+          1485
+        ],
+        "visual_hint": "non_target",
+        "status": "original_non_target",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 158,
+        "source_category_id": 2,
+        "bbox_xywh": [
+          1814,
+          1475,
+          49,
+          65
+        ],
+        "source_quad_xy": [
+          1814,
+          1539,
+          1862,
+          1539,
+          1862,
+          1475,
+          1814,
+          1475
+        ],
+        "visual_hint": "non_target",
+        "status": "original_non_target",
+        "cells": null,
+        "edge": true
+      },
+      {
+        "source_annotation_id": 159,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          1623,
+          65,
+          36,
+          37
+        ],
+        "source_quad_xy": [
+          1623,
+          101,
+          1658,
+          101,
+          1658,
+          65,
+          1623,
+          65
+        ],
+        "visual_hint": "single_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 160,
+        "source_category_id": 2,
+        "bbox_xywh": [
+          1742,
+          405,
+          80,
+          122
+        ],
+        "source_quad_xy": [
+          1742,
+          526,
+          1821,
+          526,
+          1821,
+          405,
+          1742,
+          405
+        ],
+        "visual_hint": "non_target",
+        "status": "original_non_target",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 161,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          1713,
+          566,
+          58,
+          61
+        ],
+        "source_quad_xy": [
+          1713,
+          626,
+          1770,
+          626,
+          1770,
+          566,
+          1713,
+          566
+        ],
+        "visual_hint": "single_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 162,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          1433,
+          679,
+          89,
+          85
+        ],
+        "source_quad_xy": [
+          1463,
+          763,
+          1521,
+          716,
+          1491,
+          679,
+          1433,
+          726
+        ],
+        "visual_hint": "cluster_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 163,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          1359,
+          801,
+          30,
+          32
+        ],
+        "source_quad_xy": [
+          1359,
+          832,
+          1388,
+          832,
+          1388,
+          801,
+          1359,
+          801
+        ],
+        "visual_hint": "unresolved",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 164,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          1178,
+          842,
+          57,
+          63
+        ],
+        "source_quad_xy": [
+          1178,
+          895,
+          1224,
+          904,
+          1234,
+          851,
+          1188,
+          842
+        ],
+        "visual_hint": "cluster_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 165,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          368,
+          1466,
+          81,
+          51
+        ],
+        "source_quad_xy": [
+          368,
+          1516,
+          448,
+          1516,
+          448,
+          1466,
+          368,
+          1466
+        ],
+        "visual_hint": "unresolved",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 166,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          65,
+          1423,
+          88,
+          82
+        ],
+        "source_quad_xy": [
+          65,
+          1504,
+          152,
+          1504,
+          152,
+          1423,
+          65,
+          1423
+        ],
+        "visual_hint": "cluster_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 167,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          599,
+          1327,
+          53,
+          38
+        ],
+        "source_quad_xy": [
+          599,
+          1364,
+          651,
+          1364,
+          651,
+          1327,
+          599,
+          1327
+        ],
+        "visual_hint": "unresolved",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 168,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          10,
+          1109,
+          23,
+          24
+        ],
+        "source_quad_xy": [
+          10,
+          1132,
+          32,
+          1132,
+          32,
+          1109,
+          10,
+          1109
+        ],
+        "visual_hint": "unresolved",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 169,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          0,
+          1092,
+          749,
+          329
+        ],
+        "source_quad_xy": [
+          0,
+          1150,
+          726,
+          1420,
+          748,
+          1362,
+          22,
+          1092
+        ],
+        "visual_hint": "chain_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": true
+      },
+      {
+        "source_annotation_id": 170,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          508,
+          847,
+          71,
+          174
+        ],
+        "source_quad_xy": [
+          537,
+          1019,
+          578,
+          1012,
+          549,
+          847,
+          508,
+          854
+        ],
+        "visual_hint": "unresolved",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 171,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          398,
+          2,
+          150,
+          1046
+        ],
+        "source_quad_xy": [
+          398,
+          1047,
+          547,
+          1047,
+          547,
+          2,
+          398,
+          2
+        ],
+        "visual_hint": "chain_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 172,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          256,
+          521,
+          84,
+          383
+        ],
+        "source_quad_xy": [
+          297,
+          903,
+          340,
+          899,
+          299,
+          521,
+          256,
+          525
+        ],
+        "visual_hint": "chain_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 173,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          387,
+          416,
+          23,
+          48
+        ],
+        "source_quad_xy": [
+          387,
+          463,
+          409,
+          463,
+          409,
+          416,
+          387,
+          416
+        ],
+        "visual_hint": "unresolved",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 174,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          77,
+          415,
+          81,
+          102
+        ],
+        "source_quad_xy": [
+          77,
+          516,
+          157,
+          516,
+          157,
+          415,
+          77,
+          415
+        ],
+        "visual_hint": "single_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 175,
+        "source_category_id": 1,
+        "bbox_xywh": [
+          208,
+          160,
+          37,
+          32
+        ],
+        "source_quad_xy": [
+          208,
+          191,
+          244,
+          191,
+          244,
+          160,
+          208,
+          160
+        ],
+        "visual_hint": "single_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 176,
+        "source_category_id": 5,
+        "bbox_xywh": [
+          118,
+          166,
+          304,
+          304
+        ],
+        "source_quad_xy": [
+          211,
+          470,
+          422,
+          259,
+          329,
+          166,
+          118,
+          377
+        ],
+        "visual_hint": "cluster_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 177,
+        "source_category_id": 5,
+        "bbox_xywh": [
+          545,
+          315,
+          50,
+          101
+        ],
+        "source_quad_xy": [
+          545,
+          415,
+          594,
+          415,
+          594,
+          315,
+          545,
+          315
+        ],
+        "visual_hint": "unresolved",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 178,
+        "source_category_id": 5,
+        "bbox_xywh": [
+          310,
+          620,
+          529,
+          294
+        ],
+        "source_quad_xy": [
+          354,
+          912,
+          838,
+          759,
+          794,
+          620,
+          310,
+          773
+        ],
+        "visual_hint": "cluster_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 179,
+        "source_category_id": 5,
+        "bbox_xywh": [
+          1202,
+          1468,
+          53,
+          72
+        ],
+        "source_quad_xy": [
+          1202,
+          1539,
+          1254,
+          1539,
+          1254,
+          1468,
+          1202,
+          1468
+        ],
+        "visual_hint": "unresolved",
+        "status": "review_required",
+        "cells": null,
+        "edge": true
+      },
+      {
+        "source_annotation_id": 180,
+        "source_category_id": 2,
+        "bbox_xywh": [
+          1870,
+          1469,
+          51,
+          71
+        ],
+        "source_quad_xy": [
+          1870,
+          1539,
+          1920,
+          1539,
+          1920,
+          1469,
+          1870,
+          1469
+        ],
+        "visual_hint": "non_target",
+        "status": "original_non_target",
+        "cells": null,
+        "edge": true
+      },
+      {
+        "source_annotation_id": 181,
+        "source_category_id": 5,
+        "bbox_xywh": [
+          1436,
+          1294,
+          171,
+          246
+        ],
+        "source_quad_xy": [
+          1436,
+          1539,
+          1606,
+          1539,
+          1606,
+          1294,
+          1436,
+          1294
+        ],
+        "visual_hint": "unresolved",
+        "status": "review_required",
+        "cells": null,
+        "edge": true
+      },
+      {
+        "source_annotation_id": 182,
+        "source_category_id": 2,
+        "bbox_xywh": [
+          1300,
+          936,
+          77,
+          83
+        ],
+        "source_quad_xy": [
+          1300,
+          1018,
+          1376,
+          1018,
+          1376,
+          936,
+          1300,
+          936
+        ],
+        "visual_hint": "non_target",
+        "status": "original_non_target",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 183,
+        "source_category_id": 5,
+        "bbox_xywh": [
+          1850,
+          382,
+          230,
+          229
+        ],
+        "source_quad_xy": [
+          1850,
+          610,
+          2079,
+          610,
+          2079,
+          382,
+          1850,
+          382
+        ],
+        "visual_hint": "cluster_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": true
+      },
+      {
+        "source_annotation_id": 184,
+        "source_category_id": 5,
+        "bbox_xywh": [
+          1445,
+          324,
+          143,
+          365
+        ],
+        "source_quad_xy": [
+          1445,
+          688,
+          1587,
+          688,
+          1587,
+          324,
+          1445,
+          324
+        ],
+        "visual_hint": "unresolved",
+        "status": "review_required",
+        "cells": null,
+        "edge": false
+      },
+      {
+        "source_annotation_id": 185,
+        "source_category_id": 5,
+        "bbox_xywh": [
+          1044,
+          0,
+          303,
+          251
+        ],
+        "source_quad_xy": [
+          1102,
+          250,
+          1346,
+          87,
+          1288,
+          0,
+          1044,
+          163
+        ],
+        "visual_hint": "cluster_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": true
+      },
+      {
+        "source_annotation_id": 186,
+        "source_category_id": 5,
+        "bbox_xywh": [
+          835,
+          0,
+          283,
+          481
+        ],
+        "source_quad_xy": [
+          982,
+          480,
+          1117,
+          435,
+          970,
+          0,
+          835,
+          45
+        ],
+        "visual_hint": "cluster_like",
+        "status": "review_required",
+        "cells": null,
+        "edge": true
+      }
+    ]
+  },
+  "marine": {
+    "source": "PMID2019, Li et al. https://doi.org/10.1093/icesjms/fsz171",
+    "note": "Partial AI visual proposals only. No original VOC labels read. Coordinates in pixels. Unmarked areas are NOT verified background.",
+    "views": [
+      {
+        "file_name": "1.jpg",
+        "size": [
+          5440,
+          3648
+        ],
+        "source": "https://drive.google.com/file/d/1J1fVNR0iqzEh5il_BgckmWiaFgjm6GSe/view",
+        "proposals": [
+          {
+            "visual_hint": "single_like",
+            "bbox_xywh": [
+              1890,
+              1810,
+              1240,
+              775
+            ],
+            "status": "review_required",
+            "cells": null
+          }
+        ]
+      },
+      {
+        "file_name": "7.jpg",
+        "size": [
+          1360,
+          1024
+        ],
+        "source": "https://drive.google.com/file/d/165DXTYtIh_YasXe-hPpIYTAJ5XSF28FA/view",
+        "proposals": [
+          {
+            "visual_hint": "unresolved",
+            "bbox_xywh": [
+              228,
+              55,
+              794,
+              790
+            ],
+            "status": "review_required",
+            "cells": null
+          }
+        ]
+      },
+      {
+        "file_name": "22.jpg",
+        "size": [
+          1360,
+          1024
+        ],
+        "source": "https://drive.google.com/file/d/1cJEBwhE0bo73rcLCJ9HjRzZZ0TjRwYdm/view",
+        "proposals": [
+          {
+            "visual_hint": "chain_like",
+            "bbox_xywh": [
+              620,
+              103,
+              535,
+              260
+            ],
+            "status": "review_required",
+            "cells": null
+          },
+          {
+            "visual_hint": "unresolved",
+            "bbox_xywh": [
+              586,
+              0,
+              210,
+              206
+            ],
+            "status": "review_required",
+            "cells": null
+          }
+        ]
+      }
+    ]
+  }
+}
