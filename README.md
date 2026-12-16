@@ -40,9 +40,18 @@ npm.cmd --prefix frontend run dev
 | data/raw/、data/processed/ | 原始图像和处理结果，本地保存 |
 | annotations/review/ | 待复核的形态预标注 |
 | scripts/ | 海水与淡水候选图片配对脚本 |
-| training/、models/、experiments/ | 训练代码、权重和实验记录的预留目录 |
+| training/ | Colab 数据准备、A100 训练和评估脚本 |
+| models/、experiments/ | 本地权重和实验记录的预留目录 |
 | tests/ | 基础测试 |
 | docs/ | 数据说明和论文图版对照 |
+
+## 在 Colab 准备训练
+
+用 CPU 打开 [01 数据准备](training/01_AquaScope_prepare.ipynb)，将 FMPD 下载到 Colab 临时磁盘，校验、裁剪后保存到个人 Google Drive。完成后可断开 CPU 运行时。
+
+[02 A100 训练](training/02_AquaScope_A100.ipynb) 默认关闭训练和测试。两份笔记本均内置所需脚本，无须上传仓库。详见[数据划分、开关和断点说明](training/README.md)。
+
+当前使用 [07 联合训练](training/07_AquaScope_joint_v3.ipynb) 和 Drive 上的 joint-v3 缓存。训练、验证、测试分别有 2,379、333、333 张，另有 8 张负样本。分组及重复检查见[数据核查记录](docs/dataset-audit.md)。[04 海水数据准备与 EMDS-7 核查](training/04_AquaScope_extend.ipynb) 与 [05 第二版联合训练](training/05_AquaScope_combined_A100.ipynb) 保留用于复现旧版划分。
 
 ## 课程目标
 

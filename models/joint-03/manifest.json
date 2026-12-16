@@ -1,0 +1,26 @@
+{
+  "resnet18": {
+    "file": "resnet18/best.pt",
+    "epoch": 8,
+    "bytes": 44905355,
+    "sha256": "ad016908a148fe36d7d6ec38be46cd19ffd434c5ea276d5b085e9923970fad28"
+  },
+  "mobilenet_v3_large": {
+    "file": "mobilenet_v3_large/best.pt",
+    "epoch": 8,
+    "bytes": 17315797,
+    "sha256": "6f825fe253269f32a8e414ff34918741509ca6b8bd16ee550ba72d3006d7c215"
+  },
+  "efficientnet_b0": {
+    "file": "efficientnet_b0/best.pt",
+    "epoch": 7,
+    "bytes": 16623845,
+    "sha256": "4bf2e6678385c6e7101b00259ece00aa65d1121481f7ff17c38f39e6aee3308a"
+  },
+  "fasterrcnn_mobilenet_v3_large_fpn": {
+    "file": "fasterrcnn_mobilenet_v3_large_fpn/best.pt",
+    "epoch": 5,
+    "bytes": 76026785,
+    "sha256": "222be983af4708d1381dfc1a3c1d2fa864d942b32cf6a0bc0448e873f8bbea20"
+  }
+}
