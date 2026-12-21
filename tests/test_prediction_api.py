@@ -2,9 +2,11 @@
 import io
 import json
 import os
+import sys
 import unittest
 from contextlib import asynccontextmanager
 from pathlib import Path
+from types import ModuleType
 from unittest.mock import Mock, patch
 
 import httpx
@@ -160,11 +162,38 @@ class PredictionTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await request(session)).status_code, 200)
 
     async def test_default_has_no_simulated_predictions(self):
-        with self.assertLogs(LOG, "WARNING"):
+        with self.assertLogs(LOG, "WARNING"), patch.dict(os.environ, {"AQUASCOPE_LOADER": ""}):
             async with client() as session:
                 self.assertEqual((await request(session)).status_code, 503)
                 schema = (await session.get("/openapi.json")).json()
                 self.assertIn("/api/predict", schema["paths"])
+
+    async def test_configured_factory_called_once_and_no_source_changes_needed(self):
+        module = ModuleType("team_fixture")
+        module.load = Mock(return_value=lambda image: [TARGET, OTHER])
+        env = {"AQUASCOPE_LOADER": "team_fixture:load", "AQUASCOPE_PREDICT_METHOD": ""}
+        with patch.dict(sys.modules, {module.__name__: module}), patch.dict(os.environ, env):
+            async with client(model_dir=Path("models")) as session:
+                self.assertTrue((await session.get("/api/health")).json()["model_loaded"])
+                for _ in range(2):
+                    self.assertEqual((await request(session)).json(), sample("success"))
+        module.load.assert_called_once_with(Path("models"))
+
+    async def test_configured_class_and_method(self):
+        module = ModuleType("team_fixture")
+        module.Cascade = Mock(return_value=Mock(recognize=lambda image: {"detections": []}))
+        env = {"AQUASCOPE_LOADER": "team_fixture:Cascade", "AQUASCOPE_PREDICT_METHOD": "recognize"}
+        with patch.dict(sys.modules, {module.__name__: module}), patch.dict(os.environ, env):
+            async with client(model_dir=ROOT / "models") as session:
+                self.assertEqual((await request(session)).json(), sample("empty"))
+
+    async def test_incomplete_loader_configuration_is_unavailable(self):
+        with self.assertLogs(LOG, "WARNING"):
+            for entry in ("bad-entry", "missing_team_module:load"):
+                with patch.dict(os.environ, {"AQUASCOPE_LOADER": entry}):
+                    async with client(model_dir=Path("missing")) as session:
+                        self.assertFalse((await session.get("/api/health")).json()["model_loaded"])
+                        self.assertEqual((await request(session)).status_code, 503)
 
     async def test_request_id_and_sanitized_log(self):
         predictor = Mock(side_effect=RuntimeError("C:/private-directory/weights.pt"))

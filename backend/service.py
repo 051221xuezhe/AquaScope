@@ -16,6 +16,7 @@ from starlette.exceptions import HTTPException as HTTPError
 
 from . import main
 from .images import decode_image
+from .model_adapter import load_predictor
 from .prediction import Loader, Predictor, predict
 from .schemas import ErrorResponse, Prediction
 
@@ -28,8 +29,12 @@ class PredictorError(Exception):
     """Prevent the predictor from overriding the service's public HTTP response."""
 
 
+def configuration():
+    return {**dotenv_values(ROOT / "backend" / ".env"), **os.environ}
+
+
 def settings() -> tuple[Path, int]:
-    env = {**dotenv_values(ROOT / "backend" / ".env"), **os.environ}
+    env = configuration()
     directory = ROOT / (env.get("AQUASCOPE_MODEL_DIR") or "models")
     port = int(env.get("AQUASCOPE_PORT") or "8000")
     if not 1 <= port <= 65535:
@@ -49,15 +54,17 @@ def process_upload(file: UploadFile, predictor: Predictor | None) -> Prediction:
 
 
 def create_app(loader: Loader | None = None, *, model_dir: Path | None = None) -> FastAPI:
-    """Bind the team's loader here once available. Never serve test fixtures by default."""
+    """Use the configured factory unless a test supplies its own loader."""
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.predictor = None
-        if loader is None:
+        env = configuration()
+        if loader is None and not (env.get("AQUASCOPE_LOADER") or "").strip():
             LOG.warning("model_loaded=false reason=loader_unavailable")
         else:
             try:
-                predictor = loader(model_dir if model_dir is not None else settings()[0])
+                directory = model_dir if model_dir is not None else settings()[0]
+                predictor = loader(directory) if loader is not None else load_predictor(directory, env)
                 if not callable(predictor):
                     raise TypeError("Expected a predictor")
                 app.state.predictor = predictor
