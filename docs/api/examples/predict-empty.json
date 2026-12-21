@@ -1,0 +1,8 @@
+{
+  "width": 640,
+  "height": 480,
+  "threshold": 0.5,
+  "boxes": [],
+  "target_count": 0,
+  "non_target_count": 0
+}
