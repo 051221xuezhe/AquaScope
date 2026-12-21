@@ -1,0 +1,23 @@
+{
+  "width": 640,
+  "height": 480,
+  "threshold": 0.75,
+  "boxes": [
+    {
+      "id": 1, "xyxy": [0, 24, 100, 125], "label": "target",
+      "score": 0.91, "verifier": "joint-11", "class_name": null, "class_score": null
+    },
+    {
+      "id": 2, "xyxy": [210, 120, 230, 150], "label": "target",
+      "score": 0.85, "verifier": "joint-13", "class_name": null, "class_score": null
+    },
+    {
+      "id": 3, "xyxy": [510, 380, 640, 480], "label": "non-target",
+      "score": 0.75, "verifier": null, "class_name": null, "class_score": null
+    }
+  ],
+  "target_count": 2,
+  "non_target_count": 1,
+  "rejected_boxes": [[310, 110, 350, 165]],
+  "duplicate_boxes": [[211, 121, 230, 150]]
+}

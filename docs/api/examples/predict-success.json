@@ -1,0 +1,35 @@
+{
+  "width": 640,
+  "height": 480,
+  "threshold": 0.5,
+  "boxes": [
+    {
+      "id": 1,
+      "xyxy": [
+        0,
+        24,
+        100,
+        125
+      ],
+      "label": "target",
+      "score": 0.91,
+      "class_name": "示例类别 A",
+      "class_score": 0.84
+    },
+    {
+      "id": 2,
+      "xyxy": [
+        510,
+        380,
+        640,
+        480
+      ],
+      "label": "non-target",
+      "score": 0.78,
+      "class_name": null,
+      "class_score": null
+    }
+  ],
+  "target_count": 1,
+  "non_target_count": 1
+}
