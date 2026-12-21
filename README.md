@@ -2,6 +2,20 @@
 
 水生浮游植物显微图像识别与计数课程项目。当前版本仅处理静态图片，目标是将独立目标、群体、非目标干扰和待复核项分别统计。
 
+## 克隆后还原模型权重
+
+**首次克隆后，请运行一次还原脚本。** 仓库包含 joint-07、joint-11 和 joint-13 的全部 62 个分块。使用 Python 3.11 或更高版本即可离线还原，无需 Git LFS、PyTorch 或 GPU。请额外预留约 244 MiB 磁盘空间。
+
+```powershell
+git clone https://github.com/shenmu-rua/AquaScope.git
+cd AquaScope
+python models/routed-parts/restore.py
+```
+
+已有仓库时，在项目根目录运行最后一行即可。三个模型各显示一行 `Restored` 或 `Verified`，表示对应的 `.pt` 已通过 SHA-256 校验。脚本只还原权重，不会启动推理服务。
+
+joint-07 P2 先检测候选框。框面积小于原图 1% 时由 joint-13 复核并去重，大于或等于 1% 时由 joint-11 复核。两路合并后按保留框计数。详见[权重路径、分流示例与故障排查](models/routed-parts/README.md)。
+
 ## 本地启动
 
 在项目根目录打开 PowerShell。后端使用 Python 3.12，开发依赖安装到本地 `.venv`。首次检出可运行以下命令创建环境。
@@ -18,7 +32,7 @@ uv pip install --python .venv/Scripts/python.exe -r requirements-lock.txt
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-[API 文档](http://127.0.0.1:8000/docs)中可查看健康状态和淡水数据标注索引。当前没有加载识别模型。索引中的 293 张图片是数据集记录，原始图像需另行获取。
+[API 文档](http://127.0.0.1:8000/docs)中可查看健康状态和淡水数据标注索引。此版本的基础 API 只提供健康检查和数据索引，尚未接入上述三份权重。索引中的 293 张图片是数据集记录，原始图像需另行获取。
 
 ## 本地图片预览
 
@@ -41,7 +55,7 @@ npm.cmd --prefix frontend run dev
 | annotations/review/ | 待复核的形态预标注 |
 | scripts/ | 海水与淡水候选图片配对脚本 |
 | training/ | Colab 数据准备、A100 训练和评估脚本 |
-| models/、experiments/ | 本地权重和实验记录的预留目录 |
+| models/、experiments/ | 模型权重、还原脚本和实验记录 |
 | tests/ | 基础测试 |
 | docs/ | 数据说明和论文图版对照 |
 
