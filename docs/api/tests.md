@@ -1,15 +1,22 @@
 # A 后端接口验证记录
 
-2026-12-21，Windows，Python 3.12.16。A 的代码提交 `361fbbf`，组长的推理版本 `51e3c85`。
+2026-12-21，Windows，Python 3.12.16。A 的代码提交 `6d696ea`，组长的推理版本 `51e3c85`。
 
 | 环境 | 命令 | 结果 |
 |---|---|---|
-| 仅安装 backend/requirements-lock.txt，无 Torch | `python -B -m unittest discover -s tests -p test_prediction_api.py` | 24 项通过 |
-| 项目 .venv，含推理依赖 | `python -B -m unittest discover -s tests` | 共 44 项通过，含前述 24 项 |
+| 仅安装 backend/requirements-lock.txt，无 Torch | `python -B -m unittest discover -s tests -p test_prediction_api.py` | 25 项通过 |
+| 项目 .venv，含推理依赖 | `python -B -m unittest discover -s tests` | 共 49 项通过，含前述 25 项 |
 
 两套环境的 `uv pip check` 均通过。[A 的用例](../../tests/test_prediction_api.py)覆盖上传格式与大小、方向校正、坐标还原、单次加载、错误响应和日志脱敏。替代函数验证 0.49 过滤、0.50 保留。模拟级联输出另验 0.75 边界、空分类、复核器、剔除框、重复框和计数一致性。
 
-## 本机真实模型接入
+## CUDA 并行复核验证
+
+- [调度测试](../../tests/test_parallel_cascade.py)用模拟流和线程同步检查双路并发、空组和单组跳过、异常后恢复、并行显存不足时串行重试。开关和线程池关闭由接口测试覆盖。
+- 本机 RTX 3050 Ti Laptop GPU 运行真实权重。一个服务生命周期内连续提交一张白图和四张 620 × 480 的混合图，加载函数仅执行一次。五份完整 JSON 均与相同模型的原始 `Cascade.predict` 一致。每张混合图各有 10 个框走 joint-13、10 个框走 joint-11。
+- 用 CUDA Event 记录两个复核网络前向计算的起止时间。四张混合图使用两条不同的流，时间区间分别重叠 40.7、37.6、41.0、42.5 毫秒。区间包含流内等待时间，不能据此推断每个 GPU 内核同时执行或总耗时缩短。
+- 实际启动本地服务后再连续上传两张混合图，均返回 HTTP 200，各有 20 个目标，两路各 10 个。未使用真实显微图评估精度。
+
+## 初次接入记录（`361fbbf`）
 
 通过 HTTPX 的 ASGI 接口调用 A 服务。以不存在的目录启动时，健康检查报告 `model_loaded=false`，合法 PNG 返回 503，请求编号 `0812eeb767ce45cca1b4e3ab637c0be4`。使用默认目录重新启动后，三模型加载成功，设备为 CUDA。
 

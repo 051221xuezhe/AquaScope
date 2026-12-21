@@ -35,12 +35,19 @@ Invoke-RestMethod http://127.0.0.1:8000/api/health
 
 ## 运行架构
 
+启动 `backend.service` 后三个模型常驻，CUDA 默认在同图两组均非空时并行复核。设置 `AQUASCOPE_PARALLEL=0` 后重启可恢复原串行路径。组长的 `backend.main:app` 入口保持原样。
+
 ```mermaid
 flowchart LR
   B[网页] -->|一张图片| A[FastAPI 服务]
   A --> I[格式与方向校正]
   I --> P[预测调用接口]
-  P --> M[组长的 Cascade.predict]
+  P --> D[joint-07 检测与面积分流]
+  D --> S[joint-13 小框复核]
+  D --> G[joint-11 大框复核]
+  S --> U[小框去重]
+  U --> M[按原顺序合并]
+  G --> M
   T[测试替代函数] -. 仅测试注入 .-> P
   M --> V[响应字段校验]
   V -->|JSON| B

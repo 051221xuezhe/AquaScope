@@ -1,6 +1,6 @@
 # AquaScope 单图预测接口（A）
 
-**接入版本**　[A 服务](../../backend/service.py) 默认调用组长的 [Cascade.predict](../../backend/cascade.py)（上游 `51e3c85`）。启动、示例与错误码见下文。另见[交接说明](handoff.md)和[后端测试记录](tests.md)。
+**接入版本**　[A 服务](../../backend/service.py) 默认加载组长的 [Cascade](../../backend/cascade.py)（上游 `51e3c85`）。启动、示例与错误码见下文。另见[交接说明](handoff.md)和[后端测试记录](tests.md)。
 
 **与任务单的差异**　实际阈值为 `0.75`，两个物种分类字段均为 `null`。A 保留组长返回的最终结果。按任务单使用 `0.50` 和物种分类仍需上游提供相应候选框及分类信息。
 
@@ -28,6 +28,7 @@ uv pip install --python .venv/Scripts/python.exe --torch-backend cu126 -r requir
 |---|---|---|
 | `AQUASCOPE_MODEL_DIR` | `models` | 交给模型加载函数的权重目录，相对路径从仓库根目录解析 |
 | `AQUASCOPE_PORT` | `8000` | `python -m backend.service` 使用的端口 |
+| `AQUASCOPE_PARALLEL` | `1` | A 服务在 CUDA 上并行复核。设为 `0` 后重启可切回原始 `Cascade.predict`。CPU 始终使用原函数。 |
 | `AQUASCOPE_LOADER` | `backend.cascade:Cascade` | 可信的本地 Python 加载函数或类，格式为 `包.模块:入口名`。显式设为空字符串可停用推理。 |
 | `AQUASCOPE_PREDICT_METHOD` | `predict` | 返回对象的公开单图方法名。使用其他可调用入口时可留空。 |
 
@@ -97,6 +98,10 @@ Invoke-RestMethod http://127.0.0.1:8000/api/health
 
 [应用工厂](../../backend/service.py) 在启动时通过 [适配器](../../backend/model_adapter.py) 加载指定入口。仅在本机配置可信模块，页面请求不能指定模块路径。测试直接注入 `create_app(loader=...)` 时优先使用注入的加载函数。
 
-默认启动时，每进程初始化一次 `Cascade(权重目录)`。每次请求调用 `predict(PIL RGB 图像)`，服务检查原图尺寸、坐标、标签、编号和计数，保留组长已完成的分流、复核和去重结果。
+默认启动时，每进程初始化一次 `Cascade(权重目录)`，三个模型常驻至服务退出。请使用单进程，避免多个进程各自占用显存。
+
+启用 CUDA 时，[A 的调度层](../../backend/parallel_cascade.py)复用组长的检测器、面积判断、裁剪、复核和去重函数。joint-07 完成检测后，面积小于原图 1% 的目标候选交给 joint-13，其余交给 joint-11。两组均有候选时，在两个工作线程和两条 CUDA 流上分别复核，结束后按原检测顺序合并。单组直接执行，无候选时跳过。两路并发遇到显存不足时用已加载的模型串行重试，若依然失败则返回 500。
+
+并行仅发生在同一张图的两个复核分支。不同上传请求仍依次执行推理。HTTP 字段和阈值保持不变。切回串行无需变更调用方。
 
 测试另保留任务单的原始检测输入 `InferenceResult`。这条路径还原缩放与填充、过滤低于 0.50 的框并计数，对应[任务单混合样例](examples/predict-success.json)及[空样例](examples/predict-empty.json)。这两个样例只用于该输入格式的回归测试。
