@@ -75,7 +75,10 @@ def create_app(loader: Loader | None = None, *, model_dir: Path | None = None) -
         try:
             yield
         finally:
+            current = app.state.predictor
             app.state.predictor = None
+            if isinstance(current, ConfiguredPredictor) and current.close is not None:
+                current.close()
 
     app = FastAPI(title=main.app.title, version=main.app.version, lifespan=lifespan)
     app.state.predictor = None

@@ -48,6 +48,28 @@ async def request(session, file=None):
 
 
 class PredictionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_cuda_parallel_lifetime_and_serial_switch(self):
+        module = ModuleType("backend.cascade")
+        model = Mock(device="cuda")
+        model.predict.return_value = sample("cascade-empty")
+        module.Cascade = Mock(return_value=model)
+        scheduler = ModuleType("backend.parallel_cascade")
+        runner = Mock(return_value=sample("cascade"))
+        scheduler.ParallelCascade = Mock(return_value=runner)
+        with patch.dict(sys.modules, {module.__name__: module, scheduler.__name__: scheduler}):
+            with patch("backend.service.configuration", return_value={}):
+                async with client() as session:
+                    for _ in range(2):
+                        self.assertEqual((await request(session)).json(), sample("cascade"))
+                    runner.close.assert_not_called()
+                runner.close.assert_called_once()
+                module.Cascade.assert_called_once()
+            with patch("backend.service.configuration", return_value={"AQUASCOPE_PARALLEL": "0"}):
+                async with client() as session:
+                    self.assertEqual((await request(session)).json(), sample("cascade-empty"))
+            scheduler.ParallelCascade.assert_called_once_with(model)
+            model.predict.assert_called_once()
+
     async def test_default_cascade_preserves_final_results(self):
         module = ModuleType("backend.cascade")
         model = Mock(device="cpu")
