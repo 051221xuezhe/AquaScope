@@ -1,0 +1,162 @@
+[
+  {
+    "id": "s1-01",
+    "kind": "positive",
+    "source": "S1 明场·浮游植物涂片",
+    "file": "samples/positives/s1-01.png",
+    "preview": "/samples/s1-01.png",
+    "truth": {
+      "targets": 36,
+      "cells": 602
+    },
+    "synthetic": true
+  },
+  {
+    "id": "s1-02",
+    "kind": "positive",
+    "source": "S1 明场·浮游植物涂片",
+    "file": "samples/positives/s1-02.png",
+    "preview": "/samples/s1-02.png",
+    "truth": {
+      "targets": 27,
+      "cells": 420
+    },
+    "synthetic": true
+  },
+  {
+    "id": "s2-01",
+    "kind": "positive",
+    "source": "S2 荧光·核染色",
+    "file": "samples/positives/s2-01.png",
+    "preview": "/samples/s2-01.png",
+    "truth": {
+      "targets": 24,
+      "cells": 377
+    },
+    "synthetic": true
+  },
+  {
+    "id": "s2-02",
+    "kind": "positive",
+    "source": "S2 荧光·核染色",
+    "file": "samples/positives/s2-02.png",
+    "preview": "/samples/s2-02.png",
+    "truth": {
+      "targets": 31,
+      "cells": 479
+    },
+    "synthetic": true
+  },
+  {
+    "id": "s3-01",
+    "kind": "positive",
+    "source": "S3 手机目镜拍摄",
+    "file": "samples/positives/s3-01.png",
+    "preview": "/samples/s3-01.png",
+    "truth": {
+      "targets": 21,
+      "cells": 352
+    },
+    "synthetic": true
+  },
+  {
+    "id": "s3-02",
+    "kind": "positive",
+    "source": "S3 手机目镜拍摄",
+    "file": "samples/positives/s3-02.png",
+    "preview": "/samples/s3-02.png",
+    "truth": {
+      "targets": 25,
+      "cells": 400
+    },
+    "synthetic": true
+  },
+  {
+    "id": "n-01",
+    "kind": "negative",
+    "source": "负样本变体 1",
+    "file": "samples/negatives/n-01.png",
+    "truth": {
+      "targets": 0,
+      "debris": 0
+    },
+    "synthetic": true
+  },
+  {
+    "id": "n-02",
+    "kind": "negative",
+    "source": "负样本变体 2",
+    "file": "samples/negatives/n-02.png",
+    "truth": {
+      "targets": 0,
+      "debris": 0
+    },
+    "synthetic": true
+  },
+  {
+    "id": "n-03",
+    "kind": "negative",
+    "source": "负样本变体 3",
+    "file": "samples/negatives/n-03.png",
+    "truth": {
+      "targets": 0,
+      "debris": 0
+    },
+    "synthetic": true
+  },
+  {
+    "id": "n-04",
+    "kind": "negative",
+    "source": "负样本变体 4",
+    "file": "samples/negatives/n-04.png",
+    "truth": {
+      "targets": 0,
+      "debris": 0
+    },
+    "synthetic": true
+  },
+  {
+    "id": "n-05",
+    "kind": "negative",
+    "source": "负样本变体 5",
+    "file": "samples/negatives/n-05.png",
+    "truth": {
+      "targets": 0,
+      "debris": 0
+    },
+    "synthetic": true
+  },
+  {
+    "id": "n-06",
+    "kind": "negative",
+    "source": "负样本变体 6",
+    "file": "samples/negatives/n-06.png",
+    "truth": {
+      "targets": 0,
+      "debris": 0
+    },
+    "synthetic": true
+  },
+  {
+    "id": "n-07",
+    "kind": "negative",
+    "source": "负样本变体 7",
+    "file": "samples/negatives/n-07.png",
+    "truth": {
+      "targets": 0,
+      "debris": 0
+    },
+    "synthetic": true
+  },
+  {
+    "id": "n-08",
+    "kind": "negative",
+    "source": "负样本变体 8",
+    "file": "samples/negatives/n-08.png",
+    "truth": {
+      "targets": 0,
+      "debris": 0
+    },
+    "synthetic": true
+  }
+]

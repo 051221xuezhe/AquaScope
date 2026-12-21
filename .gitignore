@@ -1,5 +1,6 @@
-.venv/
+﻿.venv/
 .cache/
+.runtime/
 .env
 .env.*
 !.env.example
@@ -8,6 +9,8 @@ __pycache__/
 .pytest_cache/
 node_modules/
 dist/
+frontend/test-results/
+frontend/playwright-report/
 .DS_Store
 Thumbs.db
 *.log

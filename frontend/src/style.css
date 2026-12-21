@@ -14,6 +14,12 @@
   --status-warn-bg: #fff8eb;
   --status-warn-border: #f3d19e;
   --status-warn-text: #8a5300;
+  --status-ok-bg: #ecfdf3;
+  --status-ok-border: #a6f4c5;
+  --status-ok-text: #027a48;
+  --status-info-bg: #eff8ff;
+  --status-info-border: #b2ddff;
+  --status-info-text: #175cd3;
   --danger-text: #b42318;
   --danger-bg: #fef3f2;
   --danger-border: #fecdca;
@@ -116,4 +122,19 @@ input {
 .btn-danger:hover {
   background-color: #fee4e2;
   border-color: #fda29b;
+}
+
+.btn-sm {
+  padding: 0.28rem 0.6rem;
+  border-radius: 7px;
+  font-size: 0.78rem;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary:disabled:hover {
+  background-color: var(--accent-primary);
 }

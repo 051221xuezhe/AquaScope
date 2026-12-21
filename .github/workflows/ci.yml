@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: 后端接口测试（无显卡）
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: 'latest'
+
+      - name: 创建虚拟环境
+        run: uv venv --python 3.12 .venv
+
+      - name: 安装后端接口依赖（复用 backend/requirements-lock.txt）
+        run: uv pip install --python .venv/bin/python -r backend/requirements-lock.txt
+
+      - name: 校验依赖一致性
+        run: uv pip check --python .venv/bin/python
+
+      - name: 运行接口测试（无显卡，注入替代预测函数）
+        run: .venv/bin/python -B -m unittest discover -s tests -p test_prediction_api.py -v
+
+      - name: 标注失败步骤
+        if: failure()
+        run: echo "::error title=后端接口测试失败::查看上方“运行接口测试”步骤的失败用例，修复后重新运行。"
+
+  frontend:
+    name: 前端组件测试与构建
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 安装前端依赖（复用 package-lock.json）
+        run: npm ci
+
+      - name: 前端组件测试
+        run: npm run test
+
+      - name: 前端构建（vue-tsc + vite build）
+        run: npm run build
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 3
+
+      - name: 标注失败步骤
+        if: failure()
+        run: echo "::error title=前端检查失败::查看上方“前端组件测试”或“前端构建”步骤，修复后重新运行。"
+
+  e2e:
+    name: 端到端测试（固定响应）
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 安装前端依赖
+        run: npm ci
+
+      - name: 安装 Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: 运行端到端测试（上传 / 绘框 / 复核 / 换图 / 接口失败）
+        run: npm run e2e
+
+      - name: 保留失败截图与追踪
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            frontend/test-results
+            frontend/playwright-report
+          retention-days: 7
+
+      - name: 标注失败步骤
+        if: failure()
+        run: echo "::error title=端到端测试失败::截图与追踪已上传为 playwright-failure-artifacts，按用例名定位失败场景。"
