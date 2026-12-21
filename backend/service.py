@@ -16,9 +16,9 @@ from starlette.exceptions import HTTPException as HTTPError
 
 from . import main
 from .images import decode_image
-from .model_adapter import load_predictor
+from .model_adapter import DEFAULT_LOADER, ConfiguredPredictor, load_predictor
 from .prediction import Loader, Predictor, predict
-from .schemas import ErrorResponse, Prediction
+from .schemas import CascadePrediction, ErrorResponse, Prediction
 
 ROOT = Path(__file__).resolve().parents[1]
 LOG = logging.getLogger("uvicorn.error.aquascope")
@@ -42,8 +42,10 @@ def settings() -> tuple[Path, int]:
     return directory, port
 
 
-def process_upload(file: UploadFile, predictor: Predictor | None) -> Prediction:
-    with decode_image(file.file, file.content_type) as image:
+def process_upload(file: UploadFile, predictor: Predictor | None) -> Prediction | CascadePrediction:
+    if file.size is not None and file.size > 32 * 1024 * 1024:
+        raise HTTPException(413, "图片文件不能超过 32 MiB")
+    with main.inference_lock, decode_image(file.file, file.content_type) as image:
         if predictor is None:
             raise HTTPException(503, NOT_READY)
         try:
@@ -59,7 +61,7 @@ def create_app(loader: Loader | None = None, *, model_dir: Path | None = None) -
     async def lifespan(app: FastAPI):
         app.state.predictor = None
         env = configuration()
-        if loader is None and not (env.get("AQUASCOPE_LOADER") or "").strip():
+        if loader is None and not (env.get("AQUASCOPE_LOADER", DEFAULT_LOADER) or "").strip():
             LOG.warning("model_loaded=false reason=loader_unavailable")
         else:
             try:
@@ -111,9 +113,13 @@ def create_app(loader: Loader | None = None, *, model_dir: Path | None = None) -
 
     @app.get("/api/health")
     def health():
-        return {**main.health(), "model_loaded": app.state.predictor is not None}
+        predictor = app.state.predictor
+        configured = isinstance(predictor, ConfiguredPredictor)
+        return {**main.health(), "model_loaded": predictor is not None,
+                "device": predictor.device if configured else None,
+                "models": predictor.models if configured else []}
 
-    @app.post("/api/predict", response_model=Prediction,
+    @app.post("/api/predict", response_model=Prediction | CascadePrediction,
               responses={code: {"model": ErrorResponse} for code in (400, 413, 415, 422, 500, 503)})
     async def upload(request: Request, file: UploadFile):
         form = await request.form()

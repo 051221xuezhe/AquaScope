@@ -1,5 +1,5 @@
 """Prediction response contract shared with the UI and acceptance tests."""
-from typing import Annotated, Literal
+from typing import Annotated, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
@@ -32,12 +32,29 @@ class Box(Detection):
         return self
 
 
-class Prediction(BaseModel):
+class CascadeBox(Detection):
+    """The upstream cascade reports the verifier, not a species classification."""
+    id: int = Field(gt=0)
+    verifier: Literal["joint-11", "joint-13"] | None
+    class_name: None
+    class_score: None
+
+    @model_validator(mode="after")
+    def check_verifier(self):
+        if (self.label == "target") != (self.verifier is not None):
+            raise ValueError("Unexpected verifier for this label")
+        return self
+
+
+BoxType = TypeVar("BoxType", Box, CascadeBox)
+
+
+class CountedResult(BaseModel, Generic[BoxType]):
     model_config = ConfigDict(extra="forbid")
     width: int = Field(gt=0)
     height: int = Field(gt=0)
     threshold: float
-    boxes: list[Box]
+    boxes: list[BoxType]
     target_count: int = Field(ge=0)
     non_target_count: int = Field(ge=0)
 
@@ -48,13 +65,23 @@ class Prediction(BaseModel):
             raise ValueError("Inconsistent counts")
         if len({box.id for box in self.boxes}) != len(self.boxes):
             raise ValueError("Duplicate box ID")
-        if self.threshold != THRESHOLD or any(box.score < THRESHOLD for box in self.boxes):
+        if any(box.score < self.threshold for box in self.boxes):
             raise ValueError("Invalid detection threshold or score")
         for box in self.boxes:
             left, top, right, bottom = box.xyxy
             if not (0 <= left < right <= self.width and 0 <= top < bottom <= self.height):
                 raise ValueError("Invalid original image coordinates")
         return self
+
+
+class Prediction(CountedResult[Box]):
+    threshold: Literal[0.5]
+
+
+class CascadePrediction(CountedResult[CascadeBox]):
+    threshold: Literal[0.75]
+    rejected_boxes: list[Coordinates]
+    duplicate_boxes: list[Coordinates]
 
 
 class ErrorResponse(BaseModel):

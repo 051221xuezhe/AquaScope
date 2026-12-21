@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
-from .schemas import THRESHOLD, Box, Detection, Prediction
+from .schemas import THRESHOLD, Box, CascadePrediction, Detection, Prediction
 
 
 class InferenceResult(BaseModel):
@@ -19,13 +19,18 @@ class InferenceResult(BaseModel):
     pad_top: FiniteFloat = 0
 
 
-Predictor = Callable[[Image.Image], InferenceResult]
+Predictor = Callable[[Image.Image], InferenceResult | CascadePrediction]
 Loader = Callable[[Path], Predictor]
 
 
-def predict(image: Image.Image, predictor: Predictor) -> Prediction:
+def predict(image: Image.Image, predictor: Predictor) -> Prediction | CascadePrediction:
     width, height = image.size
     result = predictor(image)
+    if isinstance(result, CascadePrediction):
+        # Cascade already applied its own thresholds, routing, deduplication and counts.
+        if (result.width, result.height) != (width, height):
+            raise ValueError("Unexpected prediction dimensions")
+        return result
     boxes = []
     for item in result.detections:
         if item.score < THRESHOLD:

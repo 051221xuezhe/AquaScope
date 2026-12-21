@@ -10,12 +10,12 @@ from types import ModuleType
 from unittest.mock import Mock, patch
 
 import httpx
-from fastapi import HTTPException
+from fastapi import HTTPException, UploadFile
 from PIL import Image
 
 from backend.prediction import InferenceResult
 from backend.schemas import ErrorResponse, Prediction
-from backend.service import LOG, ROOT, create_app, settings
+from backend.service import LOG, ROOT, create_app, process_upload, settings
 
 EXAMPLES = ROOT / "docs/api/examples"
 TARGET = dict(xyxy=[0, 24, 100, 125], label="target", score=0.91,
@@ -48,6 +48,42 @@ async def request(session, file=None):
 
 
 class PredictionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_default_cascade_preserves_final_results(self):
+        module = ModuleType("backend.cascade")
+        model = Mock(device="cpu")
+        model.predict.side_effect = [sample("cascade"), sample("cascade-empty")]
+        module.Cascade = Mock(return_value=model)
+        with patch.dict(sys.modules, {module.__name__: module}), patch(
+            "backend.service.configuration", return_value={}
+        ):
+            async with client() as session:
+                health = (await session.get("/api/health")).json()
+                self.assertTrue(health["model_loaded"])
+                self.assertEqual(health["device"], "cpu")
+                self.assertEqual(len(health["models"]), 3)
+                for name in ("cascade", "cascade-empty"):
+                    response = await request(session)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.json(), sample(name))
+        module.Cascade.assert_called_once_with(ROOT / "models")
+        self.assertEqual(model.predict.call_count, 2)
+
+    async def test_inconsistent_final_results_are_errors(self):
+        module = ModuleType("backend.cascade")
+        model = Mock(device="cpu")
+        model.predict.side_effect = [dict(sample("cascade"), target_count=3),
+                                     dict(sample("cascade"), width=641)]
+        module.Cascade = Mock(return_value=model)
+        with patch.dict(sys.modules, {module.__name__: module}), patch(
+            "backend.service.configuration", return_value={}
+        ):
+            async with client() as session:
+                for case in ("count", "dimensions"):
+                    with self.subTest(case=case):
+                        response = await request(session)
+                        self.assertEqual(response.status_code, 500)
+                        self.assertEqual(set(response.json()), {"detail"})
+
     async def test_examples_and_single_initialization(self):
         predictor = Mock(side_effect=[InferenceResult(detections=[TARGET, OTHER]),
                                       InferenceResult(detections=[])])
@@ -116,6 +152,7 @@ class PredictionTests(unittest.IsolatedAsyncioTestCase):
                 (("fake.png", upload("TIFF")[1], "image/png"), 415),
                 (("data.txt", b"not an image", "text/plain"), 415),
                 (animated, 415),
+                (upload("PNG", (1001, 1)), 400),
             ]
             for file, status in cases:
                 with self.subTest(name=file[0]):
@@ -135,13 +172,18 @@ class PredictionTests(unittest.IsolatedAsyncioTestCase):
     async def test_large_image_rejected_before_decoding(self):
         # Only change the BMP header so the test never allocates a large image.
         header = bytearray(upload("BMP", (2, 2))[1])
-        header[18:22] = (8000).to_bytes(4, "little")
-        header[22:26] = (5001).to_bytes(4, "little")
+        header[18:22] = (6000).to_bytes(4, "little")
+        header[22:26] = (4001).to_bytes(4, "little")
         predictor = Mock()
         async with client(lambda _: predictor) as session:
             response = await request(session, ("large.bmp", bytes(header), "image/bmp"))
             self.assertEqual(response.status_code, 413)
         predictor.assert_not_called()
+
+    def test_oversize_upload_rejected_before_decode(self):
+        with io.BytesIO() as data, self.assertRaises(HTTPException) as error:
+            process_upload(UploadFile(data, size=32 * 1024 * 1024 + 1), None)
+        self.assertEqual(error.exception.status_code, 413)
 
     async def test_missing_weights_and_restart(self):
         loader = Mock(side_effect=FileNotFoundError("private-directory"))
