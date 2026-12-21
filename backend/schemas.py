@@ -69,6 +69,13 @@ class CountedResult(BaseModel, Generic[BoxType]):
             raise ValueError("Invalid detection threshold or score")
         for box in self.boxes:
             left, top, right, bottom = box.xyxy
+            # TorchVision rescales clipped edges in float32. Allow one relative
+            # float32 epsilon per axis, then validate the corrected geometry.
+            dx, dy = self.width * 2**-23, self.height * 2**-23
+            if -dx <= left and -dy <= top and right <= self.width + dx and bottom <= self.height + dy:
+                left, top = max(0.0, left), max(0.0, top)
+                right, bottom = min(float(self.width), right), min(float(self.height), bottom)
+                box.xyxy = left, top, right, bottom
             if not (0 <= left < right <= self.width and 0 <= top < bottom <= self.height):
                 raise ValueError("Invalid original image coordinates")
         return self

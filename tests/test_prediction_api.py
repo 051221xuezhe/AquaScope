@@ -48,6 +48,22 @@ async def request(session, file=None):
 
 
 class PredictionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_cascade_edge_roundoff_and_invalid_boxes(self):
+        from backend.model_adapter import ConfiguredPredictor
+
+        data = dict(sample("cascade"), width=1002, height=1002)
+        edge = data["boxes"][-1]
+        # Float32 result of resizing an 800px boundary back to 1002px.
+        edge["xyxy"] = [510, 380, 1002.0000610351562, 1002.0000610351562]
+        async with client(lambda _: ConfiguredPredictor(lambda image: data)) as session:
+            image = upload(size=(1002, 1002))
+            response = await request(session, image)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["boxes"][-1]["xyxy"], [510, 380, 1002, 1002])
+            for invalid in ([510, 380, 1003, 1002], [1002, 380, 1002.000061, 1002]):
+                edge["xyxy"] = invalid
+                self.assertEqual((await request(session, image)).status_code, 500)
+
     async def test_cuda_parallel_lifetime_and_serial_switch(self):
         module = ModuleType("backend.cascade")
         model = Mock(device="cuda")

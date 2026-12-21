@@ -32,7 +32,7 @@ uv pip install --python .venv/Scripts/python.exe --torch-backend cu126 -r requir
 | `AQUASCOPE_LOADER` | `backend.cascade:Cascade` | 可信的本地 Python 加载函数或类，格式为 `包.模块:入口名`。显式设为空字符串可停用推理。 |
 | `AQUASCOPE_PREDICT_METHOD` | `predict` | 返回对象的公开单图方法名。使用其他可调用入口时可留空。 |
 
-上游 `backend.main:app` 也提供预测接口。要使用 A 的配置、请求编号和日志，启动 `backend.service` 即可，同一端口只启动一个服务。[A 依赖](../../backend/requirements.txt)沿用原锁文件并增加配置读取依赖。原锁文件更新后，在根目录执行以下命令重新生成 A 的锁文件并回归测试。
+上游 `backend.main:app` 也提供预测接口。要使用 A 的配置、请求编号和日志，启动 `backend.service` 即可，同一端口只启动一个服务。[A 依赖](../../backend/requirements.txt)沿用根目录锁文件，其中已包含配置读取依赖。原锁文件更新后，在根目录执行以下命令重新生成 A 的锁文件并回归测试。
 
 ```powershell
 uv pip compile --python .venv/Scripts/python.exe backend/requirements.txt --no-header --no-annotate -o backend/requirements-lock.txt
