@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import httpx
+from fastapi import HTTPException
 from PIL import Image
 
 from backend.prediction import InferenceResult
@@ -191,3 +192,45 @@ class PredictionTests(unittest.IsolatedAsyncioTestCase):
     def test_configuration(self):
         with patch.dict(os.environ, {"AQUASCOPE_PORT": "8123", "AQUASCOPE_MODEL_DIR": "custom"}):
             self.assertEqual(settings(), (ROOT / "custom", 8123))
+
+    async def test_predictor_http_error_does_not_expose_model_details(self):
+        predictor = Mock(side_effect=HTTPException(
+            status_code=500, detail="private-model-path", headers={"X-Debug": "private-model-path"}
+        ))
+        with self.assertLogs(LOG, "INFO") as logs:
+            async with client(lambda _: predictor) as session:
+                response = await request(session)
+        self.assertEqual(response.status_code, 500)
+        self.assertNotIn("private-model-path", response.text + str(response.headers) + str(logs.output))
+        self.assertIn(response.headers["X-Request-ID"], str(logs.output))
+
+    async def test_non_callable_loader_is_unavailable(self):
+        with self.assertLogs(LOG, "WARNING"):
+            async with client(lambda _: None) as session:
+                self.assertFalse((await session.get("/api/health")).json()["model_loaded"])
+                self.assertEqual((await request(session)).status_code, 503)
+
+    async def test_shutdown_resets_readiness(self):
+        app = create_app(lambda _: lambda image: InferenceResult(detections=[]))
+        self.assertIsNone(app.state.predictor)
+        async with app.router.lifespan_context(app):
+            self.assertTrue(callable(app.state.predictor))
+        self.assertIsNone(app.state.predictor)
+
+    async def test_partial_boxes_are_clipped_to_oriented_image(self):
+        result = InferenceResult(detections=[dict(OTHER, xyxy=[-10, -20, 670, 500])])
+        async with client(lambda _: lambda image: result) as session:
+            response = await request(session)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["boxes"][0]["xyxy"], [0, 0, 640, 480])
+
+    def test_environment_overrides_config_and_rejects_invalid_port(self):
+        config = {"AQUASCOPE_PORT": "8100", "AQUASCOPE_MODEL_DIR": "example"}
+        with patch("backend.service.dotenv_values", return_value=config), patch.dict(
+            os.environ, {"AQUASCOPE_PORT": "8123"}, clear=True
+        ):
+            self.assertEqual(settings(), (ROOT / "example", 8123))
+            for value in ("0", "65536", "not-a-port"):
+                with self.subTest(value=value), patch.dict(os.environ, {"AQUASCOPE_PORT": value}):
+                    with self.assertRaises(ValueError):
+                        settings()

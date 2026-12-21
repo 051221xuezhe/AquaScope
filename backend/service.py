@@ -24,6 +24,10 @@ LOG = logging.getLogger("uvicorn.error.aquascope")
 NOT_READY = "模型尚未就绪，请检查服务配置。"
 
 
+class PredictorError(Exception):
+    """Prevent the predictor from overriding the service's public HTTP response."""
+
+
 def settings() -> tuple[Path, int]:
     env = {**dotenv_values(ROOT / "backend" / ".env"), **os.environ}
     directory = ROOT / (env.get("AQUASCOPE_MODEL_DIR") or "models")
@@ -37,7 +41,11 @@ def process_upload(file: UploadFile, predictor: Predictor | None) -> Prediction:
     with decode_image(file.file, file.content_type) as image:
         if predictor is None:
             raise HTTPException(503, NOT_READY)
-        return predict(image, predictor)
+        try:
+            return predict(image, predictor)
+        except HTTPError as exc:
+            # Only the API may provide public error messages and response headers.
+            raise PredictorError from exc
 
 
 def create_app(loader: Loader | None = None, *, model_dir: Path | None = None) -> FastAPI:
