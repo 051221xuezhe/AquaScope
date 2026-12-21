@@ -1,0 +1,3 @@
+-r ../requirements-lock.txt
+python-multipart>=0.0.20,<1
+python-dotenv>=1,<2
