@@ -1,0 +1,79 @@
+{
+  "joint-07-p2/fasterrcnn_resnet50_fpn_p2/candidate.pt": {
+    "sha256": "4cbff1ae4770443afa3bc0095ff85b95c352608a5972ed3e5c33bb87d7ac92c7",
+    "parts": [
+      "joint-07-p2.part-000",
+      "joint-07-p2.part-001",
+      "joint-07-p2.part-002",
+      "joint-07-p2.part-003",
+      "joint-07-p2.part-004",
+      "joint-07-p2.part-005",
+      "joint-07-p2.part-006",
+      "joint-07-p2.part-007",
+      "joint-07-p2.part-008",
+      "joint-07-p2.part-009",
+      "joint-07-p2.part-010",
+      "joint-07-p2.part-011",
+      "joint-07-p2.part-012",
+      "joint-07-p2.part-013",
+      "joint-07-p2.part-014",
+      "joint-07-p2.part-015",
+      "joint-07-p2.part-016",
+      "joint-07-p2.part-017",
+      "joint-07-p2.part-018",
+      "joint-07-p2.part-019",
+      "joint-07-p2.part-020",
+      "joint-07-p2.part-021",
+      "joint-07-p2.part-022",
+      "joint-07-p2.part-023",
+      "joint-07-p2.part-024",
+      "joint-07-p2.part-025",
+      "joint-07-p2.part-026",
+      "joint-07-p2.part-027",
+      "joint-07-p2.part-028",
+      "joint-07-p2.part-029",
+      "joint-07-p2.part-030",
+      "joint-07-p2.part-031",
+      "joint-07-p2.part-032",
+      "joint-07-p2.part-033",
+      "joint-07-p2.part-034",
+      "joint-07-p2.part-035",
+      "joint-07-p2.part-036",
+      "joint-07-p2.part-037",
+      "joint-07-p2.part-038",
+      "joint-07-p2.part-039"
+    ]
+  },
+  "joint-11-mined/resnet18_debris/verifier.pt": {
+    "sha256": "134a55fcf84eae1f027d7bf49fe8cb39f362a39c2d718e57edf838937ed64965",
+    "parts": [
+      "joint-11-mined.part-000",
+      "joint-11-mined.part-001",
+      "joint-11-mined.part-002",
+      "joint-11-mined.part-003",
+      "joint-11-mined.part-004",
+      "joint-11-mined.part-005",
+      "joint-11-mined.part-006",
+      "joint-11-mined.part-007",
+      "joint-11-mined.part-008",
+      "joint-11-mined.part-009",
+      "joint-11-mined.part-010"
+    ]
+  },
+  "joint-13-bloom/resnet18_debris/verifier.pt": {
+    "sha256": "807d51b1a376f22a86ba20351e08db6c37a1f3bea186f8ce8e46755329546b82",
+    "parts": [
+      "joint-13-bloom.part-000",
+      "joint-13-bloom.part-001",
+      "joint-13-bloom.part-002",
+      "joint-13-bloom.part-003",
+      "joint-13-bloom.part-004",
+      "joint-13-bloom.part-005",
+      "joint-13-bloom.part-006",
+      "joint-13-bloom.part-007",
+      "joint-13-bloom.part-008",
+      "joint-13-bloom.part-009",
+      "joint-13-bloom.part-010"
+    ]
+  }
+}
