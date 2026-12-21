@@ -2,37 +2,71 @@
 
 水生浮游植物显微图像识别与计数课程项目。当前版本仅处理静态图片，目标是将独立目标、群体、非目标干扰和待复核项分别统计。
 
-## 克隆后还原模型权重
+## Windows 快速启动
 
-**首次克隆后，请运行一次还原脚本。** 仓库包含 joint-07、joint-11 和 joint-13 的全部 62 个分块。使用 Python 3.11 或更高版本即可离线还原，无需 Git LFS、PyTorch 或 GPU。请额外预留约 244 MiB 磁盘空间。
+安装 [uv](https://docs.astral.sh/uv/) 和 Git 后，在 PowerShell 运行以下命令。已有仓库可直接在根目录运行最后一行。
 
 ```powershell
 git clone https://github.com/shenmu-rua/AquaScope.git
 cd AquaScope
-python models/routed-parts/restore.py
+.\start-aquascope.cmd
 ```
 
-已有仓库时，在项目根目录运行最后一行即可。三个模型各显示一行 `Restored` 或 `Verified`，表示对应的 `.pt` 已通过 SHA-256 校验。脚本只还原权重，不会启动推理服务。
+首次启动会创建 Python 3.12 虚拟环境、还原三个模型并联网安装 CPU 推理依赖。已有完整环境会直接复用。也可双击启动脚本。Windows x64 上使用支持 CUDA 12.6 的 NVIDIA 显卡时，运行 `.\start-aquascope.cmd cu126` 安装 GPU 版本并启动。两种方式都只监听本机，按 Ctrl+C 停止。
 
-joint-07 P2 先检测候选框。框面积小于原图 1% 时由 joint-13 复核并去重，大于或等于 1% 时由 joint-11 复核。两路合并后按保留框计数。详见[权重路径、分流示例与故障排查](models/routed-parts/README.md)。
+## 单图预测
 
-## 本地启动
-
-在项目根目录打开 PowerShell。后端使用 Python 3.12，开发依赖安装到本地 `.venv`。首次检出可运行以下命令创建环境。
+打开[健康检查](http://127.0.0.1:8000/api/health)，确认 `model_loaded` 为 `true`。在 [API 文档](http://127.0.0.1:8000/docs) 展开 `POST /api/predict`，点击 **Try it out**，选择图片并点击 **Execute**。也可将下方的 `sample.jpg` 换成自己的图片，在另一个 PowerShell 窗口运行。
 
 ```powershell
-uv venv --python 3.12 .venv
-uv pip install --python .venv/Scripts/python.exe -r requirements-lock.txt
+curl.exe -F "file=@sample.jpg" http://127.0.0.1:8000/api/predict
 ```
 
-运行测试和本地 API。
+```mermaid
+flowchart TD
+    A[原始显微镜图片] --> B[joint-07 P2 检测]
+    B --> C{目标候选框面积占原图比例}
+    C -->|小于 1%| D[joint-13 复核]
+    C -->|大于等于 1%| E[joint-11 复核]
+    D --> F[小目标去重]
+    F --> G[合并最终结果]
+    E --> G
+```
+
+输入支持静态 PNG、JPEG、WebP 或 BMP，上限为 32 MiB 和 2400 万像素。坐标以校正 EXIF 方向后的原图为准。P2 检测阈值为 0.75。面积小于原图 1% 的目标候选框由 joint-13 复核并去重，面积大于或等于 1% 的由 joint-11 复核。
+
+- `boxes` 包含最终目标框与 P2 直接检测到的干扰框，分别计入 `target_count` 和 `non_target_count`。每框的 `score` 为 P2 分数，`verifier` 标出目标复核模型。
+- `rejected_boxes` 和 `duplicate_boxes` 分别记录被过滤与去重的候选框，均不计入上述两项。两个复核器只做干扰判别，`class_name`、`class_score` 均为 null。
+
+## Python 调用和离线导出
+
+在仓库根目录中使用已安装依赖的 Python。多张图片可以复用同一个模型实例。[推理代码](backend/cascade.py) 不依赖训练脚本、Colab 或原始数据集。
+
+```python
+from PIL import Image, ImageOps
+from backend.cascade import Cascade
+
+model = Cascade()
+with Image.open("sample.jpg") as image:
+    result = model.predict(ImageOps.exif_transpose(image))
+print(result["target_count"], result["boxes"])
+```
+
+运行 `.\.venv\Scripts\python.exe -m backend.cascade sample.jpg`，可在 `experiments/local-routed/` 获得 JSON 和带框图片。绿色为保留目标，蓝色为干扰，橙色为过滤框，紫色为重复框。
+
+## 手动安装与测试
+
+使用 Python 3.12。在空环境运行以下命令即可启动，Linux 或 macOS 将 `.venv\Scripts\python.exe` 换成 `.venv/bin/python`。Windows 也可直接运行 `.\start-aquascope.cmd setup` 完成安装和还原。
 
 ```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe models/routed-parts/restore.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-[API 文档](http://127.0.0.1:8000/docs)中可查看健康状态和淡水数据标注索引。此版本的基础 API 只提供健康检查和数据索引，尚未接入上述三份权重。索引中的 293 张图片是数据集记录，原始图像需另行获取。
+仓库包含全部 62 个权重分块。还原需额外预留约 244 MiB，无需 Git LFS。模型加载时会核对 SHA-256。缺少权重或校验失败时预测返回 503，健康检查仍可用。详见[权重路径和故障排查](models/routed-parts/README.md)。`requirements-lock.txt` 仅锁定基础 API 依赖，单独安装它无法预测。
 
 ## 本地图片预览
 
@@ -53,9 +87,10 @@ npm.cmd --prefix frontend run dev
 | data/manifests/ | FMPD 原图划分与逐图筛选结果 |
 | data/raw/、data/processed/ | 原始图像和处理结果，本地保存 |
 | annotations/review/ | 待复核的形态预标注 |
-| scripts/ | 海水与淡水候选图片配对脚本 |
-| training/ | Colab 数据准备、A100 训练和评估脚本 |
-| models/、experiments/ | 模型权重、还原脚本和实验记录 |
+| scripts/ | 数据核查和候选图片配对脚本 |
+| training/ | Colab 数据准备、模型训练和评估脚本 |
+| models/ | 本地 joint-07、11、13 推理权重和旧版 joint-03 自检权重 |
+| experiments/ | 本地实验记录 |
 | tests/ | 基础测试 |
 | docs/ | 数据说明和论文图版对照 |
 
