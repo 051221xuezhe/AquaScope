@@ -1,6 +1,8 @@
 # AquaScope 单图预测接口（A）
 
-**联调状态**　服务复用 [原后端](../../backend/main.py) 的健康信息和 FMPD 索引函数，新增入口为 [backend.service](../../backend/service.py)。当前尚未绑定组长的真实推理函数。默认服务下，合法图片得到 503，损坏或格式不支持的文件仍可验证。成功响应样例仅供 B、C 编写测试。
+**接入版本**　[A 服务](../../backend/service.py) 默认调用组长的 [Cascade.predict](../../backend/cascade.py)（上游 `51e3c85`）。启动、示例与错误码见下文。另见[交接说明](handoff.md)和[后端测试记录](tests.md)。
+
+**与任务单的差异**　实际阈值为 `0.75`，两个物种分类字段均为 `null`。A 保留组长返回的最终结果。按任务单使用 `0.50` 和物种分类仍需上游提供相应候选框及分类信息。
 
 ## 本地启动与检查
 
@@ -9,7 +11,14 @@
 ```powershell
 uv venv --python 3.12 .venv
 uv pip install --python .venv/Scripts/python.exe -r backend/requirements-lock.txt
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -p test_prediction_api.py
+```
+
+以上命令即可完成无显卡接口测试。真实识别还需按[项目说明](../../README.md)安装推理依赖并还原权重。以下以 Windows 和 CUDA 12.6 为例，已安装和还原时直接执行最后一行。
+
+```powershell
+uv pip install --python .venv/Scripts/python.exe --torch-backend cu126 -r requirements-cu126.txt
+.\.venv\Scripts\python.exe models/routed-parts/restore.py
 .\.venv\Scripts\python.exe -m backend.service
 ```
 
@@ -19,10 +28,10 @@ uv pip install --python .venv/Scripts/python.exe -r backend/requirements-lock.tx
 |---|---|---|
 | `AQUASCOPE_MODEL_DIR` | `models` | 交给模型加载函数的权重目录，相对路径从仓库根目录解析 |
 | `AQUASCOPE_PORT` | `8000` | `python -m backend.service` 使用的端口 |
-| `AQUASCOPE_LOADER` | 留空 | 可信的本地 Python 加载函数或类，格式为 `包.模块:入口名`。留空时不导入推理依赖。 |
-| `AQUASCOPE_PREDICT_METHOD` | 留空 | 返回对象的公开单图方法名。返回值本身可调用时留空。 |
+| `AQUASCOPE_LOADER` | `backend.cascade:Cascade` | 可信的本地 Python 加载函数或类，格式为 `包.模块:入口名`。显式设为空字符串可停用推理。 |
+| `AQUASCOPE_PREDICT_METHOD` | `predict` | 返回对象的公开单图方法名。使用其他可调用入口时可留空。 |
 
-原来的 `backend.main:app` 仍提供原有两个接口。C 的预测联调和无显卡测试使用上面的 A 入口与锁文件。[依赖输入](../../backend/requirements.txt) 引用原锁文件，新增上传解析和配置读取依赖。原锁文件更新后，在根目录执行以下命令重新生成 A 的锁文件并回归测试。
+上游 `backend.main:app` 也提供预测接口。要使用 A 的配置、请求编号和日志，启动 `backend.service` 即可，同一端口只启动一个服务。[A 依赖](../../backend/requirements.txt)沿用原锁文件并增加配置读取依赖。原锁文件更新后，在根目录执行以下命令重新生成 A 的锁文件并回归测试。
 
 ```powershell
 uv pip compile --python .venv/Scripts/python.exe backend/requirements.txt --no-header --no-annotate -o backend/requirements-lock.txt
@@ -34,8 +43,8 @@ uv pip compile --python .venv/Scripts/python.exe backend/requirements.txt --no-h
 
 | 场景 | HTTP | JSON | 期望行为 |
 |---|---:|---|---|
-| 目标和干扰物同图 | 200 | [predict-success.json](examples/predict-success.json) | 640 × 480，目标 1 个、干扰物 1 个。左框贴左边缘，右框贴右下角 |
-| 正常识别，无框 | 200 | [predict-empty.json](examples/predict-empty.json) | 清空旧框，两个计数为零 |
+| 目标和干扰物同图 | 200 | [predict-cascade.json](examples/predict-cascade.json) | 640 × 480，目标 2 个、干扰物 1 个。左框贴左边缘，右框贴右下角 |
+| 正常识别，无框 | 200 | [predict-cascade-empty.json](examples/predict-cascade-empty.json) | 清空旧框，两个计数为零 |
 | 模型未就绪 | 503 | [predict-unavailable.json](examples/predict-unavailable.json) | 展示错误原因，允许重试 |
 
 ## 请求与响应
@@ -50,13 +59,15 @@ curl.exe -i -F "file=@sample.png" http://127.0.0.1:8000/api/predict
 | HTTP 200 字段 | 类型 | 含义 |
 |---|---|---|
 | `width`、`height` | 正整数 | EXIF 方向校正后的原图尺寸 |
-| `threshold` | 数值 | 任务单规定的检测分数下限 0.50，包含边界。按原始分数比较，不先四舍五入 |
+| `threshold` | 数值 | 当前模型的检测分数下限为 0.75，包含边界 |
 | `boxes` | 数组 | 最终保留框，无框时为 `[]` |
 | `boxes[].id` | 正整数 | 本次响应内唯一，从 1 开始，换图后不复用旧标记 |
 | `boxes[].xyxy` | 四个数值 | 左、上、右、下像素边界，原点在左上角。右、下边界可等于图片宽、高。B 按实际图像显示区域缩放并处理留白 |
 | `boxes[].label` | 字符串 | `target` 或 `non-target` |
 | `boxes[].score` | 数值 | 0 到 1 之间的检测置信度 |
-| `boxes[].class_name`、`boxes[].class_score` | 字符串和数值，或均为 null | 目标框具有分类名称和 0 到 1 的分类分数。干扰框的两项均为 null |
+| `boxes[].class_name`、`boxes[].class_score` | 字符串和数值，或均为 null | 当前模型对两类框都返回 null，没有物种结论 |
+| `boxes[].verifier` | 字符串或 null | 目标框的复核模型为 joint-13 或 joint-11，干扰物为 null |
+| `rejected_boxes`、`duplicate_boxes` | 坐标数组 | 分别存放被复核剔除和去重的框，均不计入两类总数 |
 | `target_count`、`non_target_count` | 非负整数 | 两类保留框各自的数量。手动待复核标记不改变计数，不推算群体内细胞数 |
 
 ### 失败与排障
@@ -65,8 +76,8 @@ curl.exe -i -F "file=@sample.png" http://127.0.0.1:8000/api/predict
 
 | HTTP | 触发条件 |
 |---|---|
-| 400 | 空文件、已损坏的受支持图片或请求解析失败 |
-| 413 | 本服务设置的解码保护上限为 4000 万像素 |
+| 400 | 空文件、已损坏的受支持图片、长宽比超过 1000 或请求解析失败 |
+| 413 | 文件超过 32 MiB 或超过 2400 万像素 |
 | 415 | 不支持的图片格式或多帧图片 |
 | 422 | 缺少文件、上传字段错误或同时提供多个文件 |
 | 503 | 图片合法，但推理函数尚未绑定或模型初始化失败 |
@@ -79,28 +90,13 @@ Invoke-RestMethod http://127.0.0.1:8000/api/health
 ```
 
 - HTTP 200 且 `status="ok"` 表示服务可以访问，`GET /api/datasets/fmpd` 可独立使用。
-- 只有 `model_loaded=true` 才能开始真实识别验收。为 false 时检查启动日志。当前版本会显示 `loader_unavailable`，单独还原权重无法使其变为 true。
+- 只有 `model_loaded=true` 才能开始真实识别验收。为 false 时检查启动日志。检查依赖、模型目录和权重，修正后重启。
 - 无显卡测试通过应用工厂注入替代函数。正常启动不读取固定样例。接口结构见运行时的 `/docs`。
 
 ## A 与组长的交接点
 
 [应用工厂](../../backend/service.py) 在启动时通过 [适配器](../../backend/model_adapter.py) 加载指定入口。仅在本机配置可信模块，页面请求不能指定模块路径。测试直接注入 `create_app(loader=...)` 时优先使用注入的加载函数。
 
-### 仅修改配置即可接入的条件
+默认启动时，每进程初始化一次 `Cascade(权重目录)`。每次请求调用 `predict(PIL RGB 图像)`，服务检查原图尺寸、坐标、标签、编号和计数，保留组长已完成的分流、复核和去重结果。
 
-1. 组长的模块和依赖可在服务环境中导入。加载函数或构造函数接受一个权重目录参数（Path），每个服务进程初始化一次。
-2. 返回对象可以直接调用，或具有一个接收单张 PIL RGB 图片的同步方法。以下为配置示例，模块名和方法名以实际代码为准。
-
-```dotenv
-AQUASCOPE_LOADER=backend.cascade:Cascade
-AQUASCOPE_PREDICT_METHOD=predict
-```
-
-3. 预测返回 `InferenceResult`、含 `detections` 的映射，或原图坐标下的检测列表。每项包含 `xyxy`、`label`、`score`，目标还需真实的 `class_name` 和 `class_score`。框 ID 和计数由 A 服务生成。列表为空表示识别成功且无框。
-4. 在 `backend/.env` 或进程环境中设置入口并重启。就绪只确认初始化成功且找到可调用对象，仍需至少一次真实请求验证输入输出。
-
-若组长提供的函数需要额外参数、返回元组或其他结构，优先在 A 的适配器做转换，保持原模型代码与 HTTP 接口稳定。如果缺少物种分类能力，须由组长提供来源或全组协商字段，不能通过结构转换生成真实标签。
-
-[预测结果结构](../../backend/prediction.py) 接收已校正方向的 RGB 图片对应的结果。组长负责模型预处理、检测、分流、复核和去重。若返回原图坐标，缩放系数默认为 1，填充默认为 0。若模型坐标经过缩放和填充，提供两轴缩放比例及左、上填充像素，后端按 `(模型坐标 - 填充) / 缩放比例` 还原一次。
-
-真实联调前需确认最终检测分数与 P2 候选阈值 0.75 的关系、干扰物输出、目标物种标签和分类分数来源。接口的 0.50 过滤仅作用于推理函数已返回的框。未确认时不改模型参数，不将被去重的框计为干扰物，不编造物种名称。
+测试另保留任务单的原始检测输入 `InferenceResult`。这条路径还原缩放与填充、过滤低于 0.50 的框并计数，对应[任务单混合样例](examples/predict-success.json)及[空样例](examples/predict-empty.json)。这两个样例只用于该输入格式的回归测试。
