@@ -1,0 +1,43 @@
+{
+    "started_at":  "2026-12-21T16:41:05.6213738+08:00",
+    "finished_at":  "2026-12-21T16:41:18.0235756+08:00",
+    "duration_seconds":  12.4,
+    "commit":  "8fd1ccb",
+    "simulate_failure":  "backend",
+    "passed":  3,
+    "failed":  1,
+    "steps":  [
+                  {
+                      "id":  "backend",
+                      "name":  "后端接口测试（无显卡）",
+                      "status":  "failed",
+                      "detail":  "unittest discover -p test_prediction_api.py",
+                      "message":  "模拟失败（验收演练）：本步骤被主动标记为失败",
+                      "seconds":  0
+                  },
+                  {
+                      "id":  "frontend-test",
+                      "name":  "前端组件测试",
+                      "status":  "passed",
+                      "detail":  "npm run test",
+                      "message":  "",
+                      "seconds":  2.6
+                  },
+                  {
+                      "id":  "frontend-build",
+                      "name":  "前端构建",
+                      "status":  "passed",
+                      "detail":  "npm run build",
+                      "message":  "",
+                      "seconds":  3.2
+                  },
+                  {
+                      "id":  "e2e",
+                      "name":  "端到端测试（固定响应）",
+                      "status":  "passed",
+                      "detail":  "playwright test",
+                      "message":  "",
+                      "seconds":  6.5
+                  }
+              ]
+}

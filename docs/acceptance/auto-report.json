@@ -1,8 +1,8 @@
 {
-    "generated_at":  "2026-12-21T16:44:53.3547211+08:00",
+    "generated_at":  "2026-12-21T16:53:04.0233304+08:00",
     "base_url":  "http://127.0.0.1:8000",
     "frontend_url":  "http://127.0.0.1:5173",
-    "commit":  "8fd1ccb",
+    "commit":  "bdc6002",
     "health":  {
                    "status":  "ok",
                    "model_loaded":  true,
@@ -26,8 +26,8 @@
                         "targets":  16,
                         "non_targets":  0,
                         "boxes":  16,
-                        "ms":  2338,
-                        "request_id":  "21ee9413571e4af19e34135ba6fdf65f",
+                        "ms":  2243,
+                        "request_id":  "3d44b1d9ba724bb09fbfc3b6f47e34c6",
                         "truth_targets":  36,
                         "issues":  [
 
@@ -45,8 +45,8 @@
                         "targets":  17,
                         "non_targets":  0,
                         "boxes":  17,
-                        "ms":  2282,
-                        "request_id":  "46904540db6747a3af93e2dfe9c62a84",
+                        "ms":  2227,
+                        "request_id":  "7641829b61d04eda90b9468afed4e21f",
                         "truth_targets":  27,
                         "issues":  [
 
@@ -64,8 +64,8 @@
                         "targets":  3,
                         "non_targets":  0,
                         "boxes":  3,
-                        "ms":  1883,
-                        "request_id":  "7978c9026b7e40b39459e0e58d8ac630",
+                        "ms":  1809,
+                        "request_id":  "497475e324134f008a27317f0808cedd",
                         "truth_targets":  24,
                         "issues":  [
 
@@ -83,8 +83,8 @@
                         "targets":  4,
                         "non_targets":  0,
                         "boxes":  4,
-                        "ms":  1839,
-                        "request_id":  "326631cef1ca4846bbdf87bb089143f8",
+                        "ms":  1883,
+                        "request_id":  "2dfc22a658e94106b9a916c116e23804",
                         "truth_targets":  31,
                         "issues":  [
 
@@ -102,8 +102,8 @@
                         "targets":  10,
                         "non_targets":  0,
                         "boxes":  10,
-                        "ms":  1993,
-                        "request_id":  "a585cbf8ce6a4211a315fcb5b059d527",
+                        "ms":  1953,
+                        "request_id":  "1a2e46628ee8438eade7c3ba1f9cb0b8",
                         "truth_targets":  21,
                         "issues":  [
 
@@ -121,8 +121,8 @@
                         "targets":  8,
                         "non_targets":  0,
                         "boxes":  8,
-                        "ms":  2018,
-                        "request_id":  "710e57e641ac4ee0b1868d13693dd70b",
+                        "ms":  1917,
+                        "request_id":  "a532a225ceb24f548973fc63b403b8f8",
                         "truth_targets":  25,
                         "issues":  [
 
@@ -140,8 +140,8 @@
                         "targets":  0,
                         "non_targets":  0,
                         "boxes":  0,
-                        "ms":  1679,
-                        "request_id":  "b784ef6a811b4677a4d5e8fd9439d835",
+                        "ms":  1703,
+                        "request_id":  "d39312eb6a734103a8b1be2f9daece63",
                         "truth_targets":  0,
                         "issues":  [
 
@@ -159,8 +159,8 @@
                         "targets":  0,
                         "non_targets":  0,
                         "boxes":  0,
-                        "ms":  1680,
-                        "request_id":  "a5b5d879f56a43f1ae9d8c7ff60d5d28",
+                        "ms":  1634,
+                        "request_id":  "7a51d5bfcf1343e38f9622e30fa12aa3",
                         "truth_targets":  0,
                         "issues":  [
 
@@ -178,8 +178,8 @@
                         "targets":  0,
                         "non_targets":  0,
                         "boxes":  0,
-                        "ms":  1691,
-                        "request_id":  "1b9edc4b592e418f9f55a8bba2424892",
+                        "ms":  1731,
+                        "request_id":  "13f9e63cb6da43619b848ffa09e7e56c",
                         "truth_targets":  0,
                         "issues":  [
 
@@ -197,8 +197,8 @@
                         "targets":  1,
                         "non_targets":  0,
                         "boxes":  1,
-                        "ms":  1732,
-                        "request_id":  "d0468492be5c4b69a1d9b778bfeb745a",
+                        "ms":  1716,
+                        "request_id":  "ab891a831ca14ce9a7135d33a2fe76c0",
                         "truth_targets":  0,
                         "issues":  [
 
@@ -216,8 +216,8 @@
                         "targets":  0,
                         "non_targets":  0,
                         "boxes":  0,
-                        "ms":  1677,
-                        "request_id":  "a4fb21eb60bd4f97bccc478b927d0b3c",
+                        "ms":  1668,
+                        "request_id":  "e9da85b74be34b62a106ee6a578c83ae",
                         "truth_targets":  0,
                         "issues":  [
 
@@ -235,8 +235,8 @@
                         "targets":  0,
                         "non_targets":  0,
                         "boxes":  0,
-                        "ms":  1669,
-                        "request_id":  "21f99162201540eeb12cdde561909174",
+                        "ms":  1651,
+                        "request_id":  "3402840dce7141958ee486d8ad80d220",
                         "truth_targets":  0,
                         "issues":  [
 
@@ -254,8 +254,8 @@
                         "targets":  0,
                         "non_targets":  0,
                         "boxes":  0,
-                        "ms":  1662,
-                        "request_id":  "ec28b45a51a44880b819cf1acdb2f52f",
+                        "ms":  1756,
+                        "request_id":  "a852153351ee420a84a947d32271ea5c",
                         "truth_targets":  0,
                         "issues":  [
 
@@ -273,8 +273,8 @@
                         "targets":  0,
                         "non_targets":  0,
                         "boxes":  0,
-                        "ms":  1677,
-                        "request_id":  "e55b4b469d3e4e168df2222fc6347e2b",
+                        "ms":  1715,
+                        "request_id":  "3282b525e53a451693b3f5e5944171c9",
                         "truth_targets":  0,
                         "issues":  [
 
@@ -289,7 +289,7 @@
                             "detail":  "图片为空或已损坏。",
                             "passed":  true,
                             "leaked_counts":  false,
-                            "request_id":  "54deb339a8154304840a4a9270f1659d"
+                            "request_id":  "c436bd2d1bee421ea7392e684ce69bd3"
                         },
                         {
                             "name":  "不支持的 GIF",
@@ -298,7 +298,7 @@
                             "detail":  "只支持单张静态 PNG、JPEG、WebP 或 BMP 图片。",
                             "passed":  true,
                             "leaked_counts":  false,
-                            "request_id":  "8328fa8a03554de899b1f1046f3a9c91"
+                            "request_id":  "ce720a3629834c35b5a28cc89c008419"
                         },
                         {
                             "name":  "空文件",
@@ -307,7 +307,7 @@
                             "detail":  "图片为空或已损坏。",
                             "passed":  true,
                             "leaked_counts":  false,
-                            "request_id":  "10197bcaf77b47408e5f2a8cbb8d9893"
+                            "request_id":  "6f193198b4174c19adac481468dd9313"
                         }
                     ],
     "browser_check":  {

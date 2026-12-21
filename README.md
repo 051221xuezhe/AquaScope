@@ -68,21 +68,50 @@ python -m venv .venv
 
 仓库包含全部 62 个权重分块。还原需额外预留约 244 MiB，无需 Git LFS。模型加载时会核对 SHA-256。缺少权重或校验失败时预测返回 503，健康检查仍可用。详见[权重路径和故障排查](models/routed-parts/README.md)。`requirements-lock.txt` 仅锁定基础 API 依赖，单独安装它无法预测。
 
-## 本地图片预览
+## 本地图片检测与复核
 
-在项目根目录另开一个 PowerShell 窗口。前端基于 Vue 3、TypeScript 和 Vite，默认使用 [本机 5173 端口](http://127.0.0.1:5173/)。初始化后可直接启动，重新检出时先运行 `npm.cmd --prefix frontend ci` 安装依赖。
+前端基于 Vue 3、TypeScript 和 Vite，默认使用 [本机 5173 端口](http://127.0.0.1:5173/)。上传单张静态图后调用 `POST /api/predict`，展示目标数、干扰数、阈值与 EXIF 校正后的原图尺寸；可在图上绘框补充"待复核"标记，并确认或删除。手动标记不改变两类自动计数。重新检出时先运行 `npm.cmd --prefix frontend ci` 安装依赖。
 
 ```powershell
 npm.cmd --prefix frontend run dev
 ```
 
-前端当前提供 PNG、JPEG、WebP、BMP 预览。FMPD 原图为 TIFF，浏览器预览暂未支持该格式。图片预览独立于后端运行。
+前端提供 PNG、JPEG、WebP、BMP；FMPD 原图为 TIFF，需先导出受支持的预览图。开发与预览模式都把 `/api` 代理到后端，可用 `AQUASCOPE_API_BASE` 覆盖。
+
+## 质量与复现（成员 C）
+
+三类环境用一条命令区分：普通测试、CPU 演示、显卡演示。脚本只停止自己启动的进程，端口冲突会打印占用 PID 与换端口示例。
+
+```powershell
+scripts\setup.ps1 -Mode test      # 只装接口依赖与前端依赖，不还原权重
+scripts\setup.ps1 -Mode demo      # CPU 推理：装 requirements.txt 并还原权重
+scripts\setup.ps1 -Mode demo -Cuda  # 显卡演示：装 requirements-cu126.txt
+
+scripts\start.ps1 -Mode demo -Detach   # 启动前后端，就绪后打印页面地址
+scripts\start.ps1 -Status              # 查看端口与模型状态
+scripts\start.ps1 -Stop                # 停止本脚本启动的进程
+
+scripts\ci.ps1                         # 与 GitHub Actions 对齐的四项检查
+scripts\acceptance.ps1 -WithBrowser    # 六张样图 + 八张负样本 + 页面计数核对
+npm.cmd --prefix frontend run e2e       # 浏览器端到端（固定响应，不需要后端）
+```
+
+| 文档 | 内容 |
+|---|---|
+| [演示清单](docs/演示清单.md) | 演示步骤、核对点、版本信息 |
+| [验收记录](docs/验收记录.md) | 本轮六样图/八负样本数据与问题交接 |
+| [发布演练](docs/发布演练.md) | 干净检出、安装、启停、复跑记录 |
+| [已知问题与恢复步骤](docs/已知问题与恢复步骤.md) | 按现象排查与恢复 |
+| [接口与样例](docs/api/README.md) | A 的接口契约与固定响应 |
+| [答辩讲稿](docs/C-答辩讲稿.md) / [答辩页](docs/答辩/C-测试与实验分析.pptx) | 成员 C 的答辩材料 |
+
+前端组件测试 26 项、端到端 14 项，后端接口测试 26 项；CI 中任一失败会标出具体步骤。测试与验收都不需要显卡，真实识别需要权重。
 
 ## 项目结构
 
 | 路径 | 内容 |
 |---|---|
-| frontend/ | 静态图像预览工作台 |
+| frontend/ | 检测、计数与人工复核工作台 |
 | backend/ | FastAPI 接口 |
 | data/manifests/ | FMPD 原图划分与逐图筛选结果 |
 | data/raw/、data/processed/ | 原始图像和处理结果，本地保存 |
